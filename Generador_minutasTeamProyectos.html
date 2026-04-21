@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Minutas a Excel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans p-4 md:p-8">
+
+    <div class="max-w-[1600px] mx-auto space-y-6">
+        
+        <!-- Encabezado -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Generador de Minutas</h1>
+                <p class="text-sm text-gray-500 mt-1">Para tomar notas y exportar directamente a Excel. Por favor ingresar datos como dicta el ejemplo.</p>
+            </div>
+            <button onclick="exportToCSV()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-md transition-colors flex items-center gap-2">
+                <i class="fas fa-file-excel"></i> Exportar a Excel
+            </button>
+        </div>
+
+        <!-- Detalles Reunión -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+            <h2 class="text-lg font-semibold mb-4 border-b pb-2">1. Datos de la Reunión</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Título / Proyecto</label>
+                    <input type="text" id="meetTitle" class="w-full text-sm border border-gray-300 rounded-md p-2" placeholder="Ej. Minuta Workshop...">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Lugar</label>
+                    <input type="text" id="meetLocation" class="w-full text-sm border border-gray-300 rounded-md p-2" placeholder="Ej. Edificio CAP">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Fecha</label>
+                    <input type="date" id="meetDate" class="w-full text-sm border border-gray-300 rounded-md p-2">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Asistentes</label>
+                    <input type="text" id="meetAttendees" class="w-full text-sm border border-gray-300 rounded-md p-2" placeholder="Nombre Apellido, ...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Item tabla de acciones -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+                <h2 class="text-lg font-semibold">2. Puntos / Acciones</h2>
+                <button onclick="addRow()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-1.5 px-3 rounded-md transition-colors flex items-center gap-2">
+                    <i class="fas fa-plus"></i> Agregar Fila
+                </button>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse" id="minutaTable">
+                    <thead>
+                        <tr class="bg-gray-100 text-xs text-gray-600 uppercase border-b">
+                            <th class="p-3 font-semibold w-12 text-center">ID</th>
+                            <th class="p-3 font-semibold w-40">GENERAL</th>
+                            <th class="p-3 font-semibold min-w-[250px]">TEMAS Y/O COMPROMISOS</th>
+                            <th class="p-3 font-semibold w-36">RESPONSABLE</th>
+                            <th class="p-3 font-semibold w-36">COLABORADOR</th>
+                            <th class="p-3 font-semibold w-36">ÁREA</th>
+                            <th class="p-3 font-semibold w-28">PRIORIDAD</th>
+                            <th class="p-3 font-semibold w-36">FECHA LÍMITE</th>
+                            <th class="p-3 font-semibold w-32">ESTADO</th>
+                            <th class="p-3 font-semibold w-28">TIPO</th>
+                            <th class="p-3 font-semibold min-w-[200px]">COMENTARIOS</th>
+                            <th class="p-3 font-semibold w-12"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="text-sm">
+                        <!-- Rows via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let rowCount = 0;
+
+        window.onload = () => {
+            document.getElementById('meetDate').valueAsDate = new Date();
+            addRow();
+        };
+
+        function addRow() {
+            rowCount++;
+            const tbody = document.getElementById('tableBody');
+            const tr = document.createElement('tr');
+            tr.className = "border-b hover:bg-gray-50 transition-colors";
+            tr.id = `row-${rowCount}`;
+            
+            tr.innerHTML = `
+                <td class="p-2 text-center font-medium text-gray-500">${rowCount}</td>
+                <td class="p-2"><input type="text" class="w-full border-gray-300 rounded p-1.5 text-sm" placeholder="Ej. Luna / Extracción"></td>
+                <td class="p-2"><textarea class="w-full border-gray-300 rounded p-1.5 text-sm resize-y" rows="1" placeholder="Descripción..."></textarea></td>
+                <td class="p-2"><input type="text" class="w-full border-gray-300 rounded p-1.5 text-sm" placeholder="N. Apellido"></td>
+                <td class="p-2"><input type="text" class="w-full border-gray-300 rounded p-1.5 text-sm" placeholder="N. Apellido"></td>
+                <td class="p-2"><input type="text" class="w-full border-gray-300 rounded p-1.5 text-sm" placeholder="Área"></td>
+                <td class="p-2">
+                    <select class="w-full border-gray-300 rounded p-1.5 text-sm font-semibold" onchange="updatePrioridadColor(this)">
+                        <option value="">Seleccionar</option>
+                        <option value="1">1 - Crítica</option>
+                        <option value="2">2 - Alta</option>
+                        <option value="3">3 - Media</option>
+                    </select>
+                </td>
+                <td class="p-2"><input type="date" class="w-full border-gray-300 rounded p-1.5 text-sm"></td>
+                <td class="p-2">
+                    <select class="w-full border-gray-300 rounded p-1.5 text-sm">
+                        <option value="No Iniciada">No iniciada</option>
+                        <option value="En Progreso">En Progreso</option>
+                        <option value="Bloqueada">Bloqueada</option>
+                        <option value="En revisión">En revisión</option>
+                        <option value="Completada">Completada</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
+                </td>
+                <td class="p-2">
+                    <select class="w-full border-gray-300 rounded p-1.5 text-sm">
+                        <option value="A">A - Acción</option>
+                        <option value="D">D - Decisión</option>
+                        <option value="I">I - Información</option>
+                    </select>
+                </td>
+                <td class="p-2"><textarea class="w-full border-gray-300 rounded p-1.5 text-sm resize-y" rows="1" placeholder="Comentarios..."></textarea></td>
+                <td class="p-2 text-center">
+                    <button onclick="deleteRow('${tr.id}')" class="text-red-500 hover:text-red-700 p-1" title="Eliminar fila">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function deleteRow(rowId) {
+            const row = document.getElementById(rowId);
+            if(row) row.remove();
+        }
+
+        function updatePrioridadColor(selectElement) {
+            const val = selectElement.value;
+            selectElement.className = "w-full border-gray-300 rounded p-1.5 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500";
+            if(val === "1") selectElement.classList.add("bg-red-100", "text-red-800");
+            else if(val === "2") selectElement.classList.add("bg-yellow-100", "text-yellow-800");
+            else if(val === "3") selectElement.classList.add("bg-green-100", "text-green-800");
+        }
+
+        function escapeCSV(text) {
+            if (!text) return "";
+            let escaped = text.replace(/"/g, '""');
+            if (escaped.search(/("|,|;|\n)/g) >= 0) {
+                escaped = `"${escaped}"`;
+            }
+            return escaped;
+        }
+
+        function exportToCSV() {
+            // BOM para que Excel reconozca tildes
+            let csvContent = "\uFEFF"; 
+            
+            const title = document.getElementById('meetTitle').value;
+            const loc = document.getElementById('meetLocation').value;
+            const date = document.getElementById('meetDate').value;
+            const attendees = document.getElementById('meetAttendees').value;
+
+            // Se usa PUNTO Y COMA (;) como separador
+            csvContent += `TÍTULO/PROYECTO:;${escapeCSV(title)}\n`;
+            csvContent += `LUGAR:;${escapeCSV(loc)}\n`;
+            csvContent += `FECHA:;${escapeCSV(date)}\n`;
+            csvContent += `ASISTENTES:;${escapeCSV(attendees)}\n\n`;
+
+            // Cabeceras de tabla
+            csvContent += "ID;GENERAL;TEMAS Y/O COMPROMISOS;RESPONSABLE;COLABORADOR;ÁREA;PRIORIDAD;FECHA LÍMITE;ESTADO;TIPO;COMENTARIOS\n";
+
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach((row, index) => {
+                const inputs = row.querySelectorAll('input, textarea, select');
+                // Orden de inputs en cada fila:
+                // 0: GENERAL | 1: TEMAS Y/O COMPROMISOS | 2: RESPONSABLE | 3: COLABORADOR
+                // 4: ÁREA | 5: PRIORIDAD (select) | 6: FECHA LÍMITE | 7: ESTADO (select)
+                // 8: TIPO (select) | 9: COMENTARIOS
+                const rowData = [
+                    index + 1,
+                    escapeCSV(inputs[0].value),
+                    escapeCSV(inputs[1].value),
+                    escapeCSV(inputs[2].value),
+                    escapeCSV(inputs[3].value),
+                    escapeCSV(inputs[4].value),
+                    escapeCSV(inputs[5].options[inputs[5].selectedIndex].text),
+                    escapeCSV(inputs[6].value),
+                    escapeCSV(inputs[7].value),
+                    escapeCSV(inputs[8].options[inputs[8].selectedIndex].text),
+                    escapeCSV(inputs[9].value)
+                ];
+                csvContent += rowData.join(";") + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            
+            const fileName = title ? `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_minuta.csv` : "minuta.csv";
+            
+            link.setAttribute("href", url);
+            link.setAttribute("download", fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
